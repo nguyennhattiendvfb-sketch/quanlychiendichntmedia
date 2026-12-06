@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NT Media - Quản Lý Chiến Dịch TikTok Ads</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        tiktok: {
+                            pink: '#FE2C55',
+                            cyan: '#25F4EE',
+                            dark: '#121212',
+                            card: '#1E1E24',
+                            border: '#2E2E36'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-tiktok-dark dark:text-gray-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Thanh điều hướng (Header) -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-tiktok-card/90 backdrop-blur-md border-b border-gray-200 dark:border-tiktok-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo & Thương hiệu -->
+            <div class="flex items-center space-x-3">
+                <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-black text-white shadow-lg overflow-hidden">
+                    <i class="fa-brands fa-tiktok text-xl relative z-10"></i>
+                    <div class="absolute -left-1 -top-1 w-6 h-6 bg-tiktok-cyan rounded-full opacity-60 blur-xs"></div>
+                    <div class="absolute -right-1 -bottom-1 w-6 h-6 bg-tiktok-pink rounded-full opacity-60 blur-xs"></div>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight flex items-center gap-1.5">
+                        <span>NT MEDIA</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gradient-to-r from-tiktok-cyan/20 to-tiktok-pink/20 text-tiktok-pink dark:text-tiktok-cyan border border-tiktok-pink/30">Ads Manager</span>
+                    </h1>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">Hệ thống đo lường & tối ưu chiến dịch TikTok</p>
+                </div>
+            </div>
+
+            <!-- Các nút công cụ (Sao lưu, Giao diện, Thêm mới) -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Dropdown Xuất / Nhập dữ liệu -->
+                <div class="relative" id="backupDropdownContainer">
+                    <button onclick="toggleBackupMenu()" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium flex items-center gap-2 transition">
+                        <i class="fa-solid fa-database text-tiktok-cyan"></i>
+                        <span class="hidden md:inline">Dữ liệu</span>
+                        <i class="fa-solid fa-chevron-down text-xs opacity-70"></i>
+                    </button>
+                    <div id="backupMenu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white dark:bg-tiktok-card shadow-xl border border-gray-200 dark:border-tiktok-border py-2 z-50">
+                        <button onclick="exportCSV()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2.5">
+                            <i class="fa-solid fa-file-csv text-emerald-500 w-4"></i> Xuất báo cáo CSV (Excel)
+                        </button>
+                        <button onclick="exportJSON()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2.5">
+                            <i class="fa-solid fa-download text-blue-500 w-4"></i> Sao lưu file JSON
+                        </button>
+                        <label class="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2.5 cursor-pointer">
+                            <i class="fa-solid fa-upload text-amber-500 w-4"></i> Khôi phục từ JSON
+                            <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJSON(event)">
+                        </label>
+                        <div class="border-t border-gray-200 dark:border-gray-700 my-1"></div>
+                        <button onclick="resetSampleData()" class="w-full px-4 py-2.5 text-left text-sm text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2.5">
+                            <i class="fa-solid fa-rotate-left w-4"></i> Khôi phục dữ liệu mẫu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nút Chuyển đổi Sáng/Tối -->
+                <button onclick="toggleTheme()" title="Chuyển giao diện Sáng/Tối" class="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition">
+                    <i id="themeIcon" class="fa-solid fa-sun text-amber-400"></i>
+                </button>
+
+                <!-- Nút Thêm chiến dịch mới -->
+                <button onclick="openModal()" class="px-4 py-2.5 rounded-xl bg-tiktok-pink hover:bg-[#e02449] text-white font-semibold text-sm shadow-lg shadow-tiktok-pink/30 flex items-center gap-2 transition transform active:scale-95">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Thêm chiến dịch</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+        <!-- 1. Thẻ tổng quan (KPI Dashboard) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            <!-- Tổng chiến dịch -->
+            <div class="bg-white dark:bg-tiktok-card p-5 rounded-2xl border border-gray-200 dark:border-tiktok-border shadow-sm hover:border-tiktok-cyan/50 transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Chiến dịch</span>
+                    <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center">
+                        <i class="fa-solid fa-layer-group text-sm"></i>
+                    </div>
+                </div>
+                <div id="kpiCampaigns" class="text-2xl font-bold">0</div>
+                <div id="kpiActiveSub" class="text-xs text-emerald-500 mt-1 font-medium">0 đang chạy</div>
+            </div>
+
+            <!-- Lượt tiếp cận / Lượt xem -->
+            <div class="bg-white dark:bg-tiktok-card p-5 rounded-2xl border border-gray-200 dark:border-tiktok-border shadow-sm hover:border-tiktok-cyan/50 transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tiếp cận / Xem</span>
+                    <div class="w-8 h-8 rounded-lg bg-tiktok-cyan/10 text-tiktok-cyan flex items-center justify-center">
+                        <i class="fa-solid fa-eye text-sm"></i>
+                    </div>
+                </div>
+                <div id="kpiReach" class="text-2xl font-bold">0</div>
+                <div id="kpiViewsSub" class="text-xs text-gray-500 dark:text-gray-400 mt-1">0 lượt xem video</div>
+            </div>
+
+            <!-- Tổng lượt tim -->
+            <div class="bg-white dark:bg-tiktok-card p-5 rounded-2xl border border-gray-200 dark:border-tiktok-border shadow-sm hover:border-tiktok-pink/50 transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tổng lượt tim</span>
+                    <div class="w-8 h-8 rounded-lg bg-tiktok-pink/10 text-tiktok-pink flex items-center justify-center">
+                        <i class="fa-solid fa-heart text-sm"></i>
+                    </div>
+                </div>
+                <div id="kpiLikes" class="text-2xl font-bold">0</div>
+                <div id="kpiEngRateSub" class="text-xs text-gray-500 dark:text-gray-400 mt-1">Tỷ lệ tim: 0%</div>
+            </div>
+
+            <!-- Khách nhắn tin (Leads) -->
+            <div class="bg-white dark:bg-tiktok-card p-5 rounded-2xl border border-gray-200 dark:border-tiktok-border shadow-sm hover:border-blue-500/50 transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Khách nhắn tin</span>
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
+                        <i class="fa-solid fa-comment-dots text-sm"></i>
+                    </div>
+                </div>
+                <div id="kpiLeads" class="text-2xl font-bold text-blue-500">0</div>
+                <div id="kpiCplSub" class="text-xs text-gray-500 dark:text-gray-400 mt-1">TB: 0đ / tin nhắn</div>
+            </div>
+
+            <!-- Tỷ lệ chuyển đổi -->
+            <div class="bg-white dark:bg-tiktok-card p-5 rounded-2xl border border-gray-200 dark:border-tiktok-border shadow-sm hover:border-amber-500/50 transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Chuyển đổi (CR)</span>
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                        <i class="fa-solid fa-bolt text-sm"></i>
+                    </div>
+                </div>
+                <div id="kpiConversion" class="text-2xl font-bold text-amber-500">0%</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Nhắn tin / Tiếp cận</div>
+            </div>
+
+            <!-- Tổng doanh thu -->
+            <div class="bg-gradient-to-br from-gray-900 to-gray-800 dark:from-[#23232b] dark:to-[#18181d] text-white p-5 rounded-2xl border border-tiktok-pink/40 shadow-md">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-300">Tổng doanh thu</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid fa-sack-dollar text-sm"></i>
+                    </div>
+                </div>
+                <div id="kpiRevenue" class="text-xl sm:text-2xl font-extrabold text-emerald-400 truncate">0 ₫</div>
+                <div id="kpiRoiSub" class="text-xs text-gray-300 mt-1">Lợi nhuận: 0 ₫</div>
+            </div>
+        </section>
+
+        <!-- 2. Khu vực Biểu đồ trực quan (Chart.js) -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Biểu đồ cột + đường: Doanh thu & Chi phí theo chiến dịch -->
+            <div class="lg:col-span-2 bg-white dark:bg-tiktok-card p-5 sm:p-6 rounded-2xl border border-gray-200 dark:border-tiktok-border shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold">Hiệu quả Doanh thu & Ngân sách</h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">So sánh doanh thu mang lại so với chi phí chạy quảng cáo</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 self-start">
+                        <span class="w-2 h-2 rounded-full bg-tiktok-cyan"></span> Doanh thu
+                        <span class="w-2 h-2 rounded-full bg-tiktok-pink ml-2"></span> Chi phí
+                    </span>
+                </div>
+                <div class="relative h-64 sm:h-72 w-full">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Biểu đồ cột ngang / Doughnut: Lượng khách nhắn tin theo chiến dịch -->
+            <div class="bg-white dark:bg-tiktok-card p-5 sm:p-6 rounded-2xl border border-gray-200 dark:border-tiktok-border shadow-sm">
+                <div class="mb-4">
+                    <h2 class="text-base font-bold">Phân bổ Khách nhắn tin (Leads)</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Số lượng khách hàng tiềm năng từng chiến dịch</p>
+                </div>
+                <div class="relative h-64 sm:h-72 w-full flex items-center justify-center">
+                    <canvas id="leadsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Bảng danh sách chiến dịch & Bộ lọc -->
+        <section class="bg-white dark:bg-tiktok-card rounded-2xl border border-gray-200 dark:border-tiktok-border shadow-sm overflow-hidden">
+            <!-- Thanh công cụ tìm kiếm & lọc -->
+            <div class="p-5 border-b border-gray-200 dark:border-tiktok-border flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold flex items-center gap-2">
+                        <span>Danh sách chiến dịch quảng cáo</span>
+                        <span id="tableCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">0</span>
+                    </h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Theo dõi chi tiết chỉ số tương tác, chi phí tin nhắn (CPL) và tỷ suất lợi nhuận (ROI)</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <!-- Ô tìm kiếm -->
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="searchInput" oninput="renderApp()" placeholder="Tìm tiêu đề chiến dịch..." class="w-full sm:w-60 pl-9 pr-4 py-2 rounded-xl bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-cyan transition">
+                    </div>
+
+                    <!-- Lọc trạng thái -->
+                    <select id="statusFilter" onchange="renderApp()" class="px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-cyan transition">
+                        <option value="ALL">Tất cả trạng thái</option>
+                        <option value="Đang chạy">🟢 Đang chạy</option>
+                        <option value="Hoàn thành">🔵 Hoàn thành</option>
+                        <option value="Tạm dừng">🟡 Tạm dừng</option>
+                    </select>
+
+                    <!-- Sắp xếp -->
+                    <select id="sortSelect" onchange="renderApp()" class="px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-cyan transition">
+                        <option value="date_desc">Mới nhất</option>
+                        <option value="revenue_desc">Doanh thu cao nhất</option>
+                        <option value="leads_desc">Nhiều tin nhắn nhất</option>
+                        <option value="reach_desc">Tiếp cận cao nhất</option>
+                        <option value="roi_desc">ROI tốt nhất</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Bảng dữ liệu (Responsive Horizontal Scroll) -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50/80 dark:bg-gray-800/50 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-tiktok-border">
+                            <th class="py-3.5 px-4">Chiến dịch & Ngày chạy</th>
+                            <th class="py-3.5 px-4">Trạng thái</th>
+                            <th class="py-3.5 px-4 text-right">Tiếp cận / Xem</th>
+                            <th class="py-3.5 px-4 text-right">Lượt tim</th>
+                            <th class="py-3.5 px-4 text-right">Khách nhắn tin</th>
+                            <th class="py-3.5 px-4 text-right">Chi phí / CPL</th>
+                            <th class="py-3.5 px-4 text-right">Doanh thu & ROI</th>
+                            <th class="py-3.5 px-4 text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="campaignTableBody" class="divide-y divide-gray-200 dark:divide-tiktok-border text-sm">
+                        <!-- Dữ liệu được render bằng JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Trạng thái trống -->
+            <div id="emptyState" class="hidden py-12 px-4 text-center">
+                <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-3 text-gray-400 text-2xl">
+                    <i class="fa-brands fa-tiktok"></i>
+                </div>
+                <h3 class="text-base font-semibold">Không tìm thấy chiến dịch nào</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-md mx-auto">Thử thay đổi bộ lọc tìm kiếm hoặc nhấn nút "Thêm chiến dịch" để bắt đầu ghi nhận hiệu quả quảng cáo.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200 dark:border-tiktok-border py-5 text-center text-xs text-gray-500 dark:text-gray-400">
+        <p>© 2026 <span class="font-semibold text-gray-700 dark:text-gray-300">NT Media Agency</span> — Hệ thống quản lý hiệu suất chiến dịch TikTok Ads.</p>
+    </footer>
+
+    <!-- Modal Thêm / Chỉnh sửa Chiến dịch -->
+    <div id="campaignModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-tiktok-card w-full max-w-2xl rounded-2xl border border-gray-200 dark:border-tiktok-border shadow-2xl overflow-hidden my-auto animate-fade-in">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-tiktok-border flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/30">
+                <h3 id="modalTitle" class="text-lg font-bold flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-tiktok-pink"></span>
+                    <span>Thêm chiến dịch mới</span>
+                </h3>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center text-gray-500 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Form nhập liệu -->
+            <form id="campaignForm" onsubmit="saveCampaign(event)" class="p-6 space-y-5">
+                <input type="hidden" id="campaignId">
+
+                <!-- Tiêu đề chiến dịch -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                        Tiêu đề chiến dịch / Khách hàng <span class="text-tiktok-pink">*</span>
+                    </label>
+                    <input type="text" id="title" required placeholder="VD: Spa Thẩm Mỹ Lan Anh - Video Review Trị Mụn" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-cyan transition">
+                </div>
+
+                <!-- Trạng thái & Ngày chạy -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">Trạng thái</label>
+                        <select id="status" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-cyan transition">
+                            <option value="Đang chạy">🟢 Đang chạy</option>
+                            <option value="Hoàn thành">🔵 Hoàn thành</option>
+                            <option value="Tạm dừng">🟡 Tạm dừng</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">Ngày bắt đầu chạy <span class="text-tiktok-pink">*</span></label>
+                        <input type="date" id="date" required class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-cyan transition">
+                    </div>
+                </div>
+
+                <!-- Nhóm chỉ số tương tác TikTok -->
+                <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/40 border border-gray-200/80 dark:border-gray-700/80 space-y-4">
+                    <div class="text-xs font-bold text-tiktok-cyan uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-brands fa-tiktok"></i> Chỉ số hiệu quả video & tương tác
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Lượt tiếp cận (Reach)</label>
+                            <input type="number" id="reach" min="0" value="0" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-cyan">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Lượt xem (Views)</label>
+                            <input type="number" id="views" min="0" value="0" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-cyan">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Lượt thả tim (Likes)</label>
+                            <input type="number" id="likes" min="0" value="0" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-pink">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nhóm chỉ số chuyển đổi & tài chính -->
+                <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/40 border border-gray-200/80 dark:border-gray-700/80 space-y-4">
+                    <div class="text-xs font-bold text-emerald-500 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-line"></i> Chuyển đổi & Tài chính (VNĐ)
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Khách nhắn tin (Leads)</label>
+                            <input type="number" id="leads" min="0" value="0" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Chi phí chạy Ads (VNĐ)</label>
+                            <input type="number" id="cost" min="0" step="1000" value="0" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Doanh thu mang về (VNĐ)</label>
+                            <input type="number" id="revenue" min="0" step="1000" value="0" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ghi chú thêm -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">Ghi chú chiến dịch (Tùy chọn)</label>
+                    <input type="text" id="note" placeholder="VD: Target nữ 22-35 tuổi tại TP.HCM, chạy 2 video KOC..." class="w-full px-4 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:border-tiktok-cyan">
+                </div>
+
+                <!-- Nút hành động -->
+                <div class="pt-2 flex items-center justify-end gap-3 border-t border-gray-200 dark:border-tiktok-border">
+                    <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium transition">Hủy bỏ</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-tiktok-pink hover:bg-[#e02449] text-white text-sm font-semibold shadow-lg shadow-tiktok-pink/30 transition">Lưu chiến dịch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Xác nhận xóa (Thay thế confirm()) -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-tiktok-card w-full max-w-sm rounded-2xl border border-gray-200 dark:border-tiktok-border p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto mb-4 text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-lg font-bold">Xóa chiến dịch này?</h3>
+            <p id="deleteTargetName" class="text-sm text-gray-500 dark:text-gray-400 mt-1.5 mb-6">Dữ liệu sau khi xóa sẽ không thể khôi phục.</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium transition">Hủy</button>
+                <button id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-lg shadow-rose-600/30 transition">Xóa ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Thông báo (Thay thế alert()) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Mã nguồn JavaScript -->
+    <script>
+        // Khóa lưu trữ LocalStorage
+        const STORAGE_KEY = 'nt_media_tiktok_campaigns_v1';
+        const THEME_KEY = 'nt_media_theme';
+
+        // Dữ liệu mẫu thực tế cho Agency dịch vụ TikTok
+        const SAMPLE_CAMPAIGNS = [
+            {
+                id: 'camp_1',
+                title: 'Nha Khoa Quốc Tế Smile - Niềng Răng Trả Góp',
+                status: 'Đang chạy',
+                date: '2026-12-01',
+                reach: 185400,
+                views: 242000,
+                likes: 8450,
+                leads: 312,
+                cost: 12500000,
+                revenue: 68000000,
+                note: 'Video bác sĩ tư vấn trực tiếp + KOC review'
+            },
+            {
+                id: 'camp_2',
+                title: 'Thời Trang Nữ Elise - Bộ Sưu Tập Thu Đông',
+                status: 'Đang chạy',
+                date: '2026-11-28',
+                reach: 320000,
+                views: 415000,
+                likes: 19200,
+                leads: 540,
+                cost: 18000000,
+                revenue: 94500000,
+                note: 'Chạy chuyển đổi tin nhắn + TikTok Shop'
+            },
+            {
+                id: 'camp_3',
+                title: 'Spa Thẩm Mỹ Aura - Combo Chăm Sóc Da Chuyên Sâu',
+                status: 'Hoàn thành',
+                date: '2026-11-15',
+                reach: 142000,
+                views: 178500,
+                likes: 6120,
+                leads: 245,
+                cost: 9200000,
+                revenue: 49000000,
+                note: 'Target bán kính 15km quanh cơ sở Quận 1'
+            },
+            {
+                id: 'camp_4',
+                title: 'Phụ Kiện Công Nghệ TechZone - Sạc Nhanh GaN',
+                status: 'Tạm dừng',
+                date: '2026-11-10',
+                reach: 95000,
+                views: 112000,
+                likes: 3400,
+                leads: 118,
+                cost: 5500000,
+                revenue: 19800000,
+                note: 'Đang tối ưu lại hook 3 giây đầu video'
+            }
+        ];
+
+        let campaigns = [];
+        let revenueChartInstance = null;
+        let leadsChartInstance = null;
+        let deleteTargetId = null;
+
+        // Khởi tạo ứng dụng khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadData();
+            renderApp();
+
+            // Đóng dropdown sao lưu khi click ra ngoài
+            document.addEventListener('click', (e) => {
+                const container = document.getElementById('backupDropdownContainer');
+                if (container && !container.contains(e.target)) {
+                    document.getElementById('backupMenu').classList.add('hidden');
+                }
+            });
+        });
+
+        // Quản lý giao diện Sáng / Tối
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (savedTheme === 'dark') {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun text-amber-400';
+            } else {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon text-gray-700';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            document.getElementById('themeIcon').className = isDark
+                ? 'fa-solid fa-sun text-amber-400'
+                : 'fa-solid fa-moon text-gray-700';
+            renderCharts(); // Cập nhật lại màu chữ trên biểu đồ
+        }
+
+        // Tải và lưu dữ liệu LocalStorage
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    campaigns = JSON.parse(raw);
+                } else {
+                    campaigns = [...SAMPLE_CAMPAIGNS];
+                    saveDataToStorage();
+                }
+            } catch (err) {
+                console.error('Lỗi đọc dữ liệu:', err);
+                campaigns = [...SAMPLE_CAMPAIGNS];
+            }
+        }
+
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(campaigns));
+            } catch (err) {
+                showToast('Không thể lưu dữ liệu vào trình duyệt!', 'error');
+            }
+        }
+
+        // Định dạng số & tiền tệ
+        function formatNumber(num) {
+            return new Intl.NumberFormat('vi-VN').format(Math.round(num || 0));
+        }
+
+        function formatCompactNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+            return formatNumber(num);
+        }
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Math.round(num || 0));
+        }
+
+        function formatDateVN(dateStr) {
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        // Hiển thị thông báo Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 border-emerald-500'
+                : 'bg-rose-600 text-white border-rose-400';
+            const icon = type === 'success'
+                ? '<i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>'
+                : '<i class="fa-solid fa-circle-exclamation"></i>';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+            toast.innerHTML = `${icon}<span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Render toàn bộ giao diện
+        function renderApp() {
+            const filtered = getFilteredAndSortedCampaigns();
+            updateKPIs(campaigns); // KPI tính trên toàn bộ chiến dịch
+            renderTable(filtered);
+            renderCharts();
+        }
+
+        // Lọc và sắp xếp danh sách
+        function getFilteredAndSortedCampaigns() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let result = campaigns.filter(c => {
+                const matchText = c.title.toLowerCase().includes(query) || (c.note && c.note.toLowerCase().includes(query));
+                const matchStatus = statusFilter === 'ALL' || c.status === statusFilter;
+                return matchText && matchStatus;
+            });
+
+            result.sort((a, b) => {
+                if (sortBy === 'date_desc') return new Date(b.date) - new Date(a.date);
+                if (sortBy === 'revenue_desc') return b.revenue - a.revenue;
+                if (sortBy === 'leads_desc') return b.leads - a.leads;
+                if (sortBy === 'reach_desc') return b.reach - a.reach;
+                if (sortBy === 'roi_desc') {
+                    const roiA = a.cost > 0 ? (a.revenue - a.cost) / a.cost : 0;
+                    const roiB = b.cost > 0 ? (b.revenue - b.cost) / b.cost : 0;
+                    return roiB - roiA;
+                }
+                return 0;
+            });
+
+            return result;
+        }
+
+        // Cập nhật các thẻ chỉ số KPI
+        function updateKPIs(data) {
+            const totalCampaigns = data.length;
+            const activeCount = data.filter(c => c.status === 'Đang chạy').length;
+
+            let totalReach = 0, totalViews = 0, totalLikes = 0, totalLeads = 0, totalCost = 0, totalRevenue = 0;
+
+            data.forEach(c => {
+                totalReach += Number(c.reach) || 0;
+                totalViews += Number(c.views) || 0;
+                totalLikes += Number(c.likes) || 0;
+                totalLeads += Number(c.leads) || 0;
+                totalCost += Number(c.cost) || 0;
+                totalRevenue += Number(c.revenue) || 0;
+            });
+
+            const avgCpl = totalLeads > 0 ? totalCost / totalLeads : 0;
+            const conversionRate = totalReach > 0 ? (totalLeads / totalReach) * 100 : 0;
+            const engRate = totalViews > 0 ? (totalLikes / totalViews) * 100 : 0;
+            const profit = totalRevenue - totalCost;
+
+            document.getElementById('kpiCampaigns').textContent = totalCampaigns;
+            document.getElementById('kpiActiveSub').textContent = `${activeCount} đang chạy`;
+
+            document.getElementById('kpiReach').textContent = formatCompactNumber(totalReach);
+            document.getElementById('kpiViewsSub').textContent = `${formatCompactNumber(totalViews)} lượt xem`;
+
+            document.getElementById('kpiLikes').textContent = formatCompactNumber(totalLikes);
+            document.getElementById('kpiEngRateSub').textContent = `Tỷ lệ tim: ${engRate.toFixed(1)}%`;
+
+            document.getElementById('kpiLeads').textContent = formatNumber(totalLeads);
+            document.getElementById('kpiCplSub').textContent = `TB: ${formatCompactNumber(avgCpl)}đ / tin nhắn`;
+
+            document.getElementById('kpiConversion').textContent = `${conversionRate.toFixed(2)}%`;
+
+            document.getElementById('kpiRevenue').textContent = formatCurrency(totalRevenue);
+            document.getElementById('kpiRoiSub').textContent = `Lợi nhuận: ${profit >= 0 ? '+' : ''}${formatCompactNumber(profit)}đ`;
+        }
+
+        // Render Bảng danh sách
+        function renderTable(list) {
+            const tbody = document.getElementById('campaignTableBody');
+            const emptyState = document.getElementById('emptyState');
+            document.getElementById('tableCountBadge').textContent = list.length;
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = list.map(c => {
+                // Badge trạng thái
+                let statusBadge = '';
+                if (c.status === 'Đang chạy') {
+                    statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Đang chạy</span>`;
+                } else if (c.status === 'Hoàn thành') {
+                    statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"><i class="fa-solid fa-check text-[10px]"></i>Hoàn thành</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"><i class="fa-solid fa-pause text-[10px]"></i>Tạm dừng</span>`;
+                }
+
+                // Tính toán CPL (Chi phí / Tin nhắn) & ROI
+                const cpl = c.leads > 0 ? c.cost / c.leads : 0;
+                const profit = c.revenue - c.cost;
+                const roi = c.cost > 0 ? ((profit / c.cost) * 100).toFixed(0) : null;
+                const roiHtml = roi !== null
+                    ? `<span class="text-xs font-semibold ${profit >= 0 ? 'text-emerald-500' : 'text-rose-500'}">ROI: ${profit >= 0 ? '+' : ''}${roi}%</span>`
+                    : `<span class="text-xs text-gray-400">Chưa nhập chi phí</span>`;
+
+                return `
+                    <tr class="hover:bg-gray-50/80 dark:hover:bg-gray-800/40 transition group">
+                        <td class="py-4 px-4 max-w-xs">
+                            <div class="font-bold text-gray-900 dark:text-white group-hover:text-tiktok-cyan transition line-clamp-1" title="${c.title}">${c.title}</div>
+                            <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                <span><i class="fa-regular fa-calendar mr-1"></i>${formatDateVN(c.date)}</span>
+                                ${c.note ? `<span class="truncate max-w-[180px]" title="${c.note}">• ${c.note}</span>` : ''}
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-4 px-4 text-right whitespace-nowrap">
+                            <div class="font-semibold">${formatNumber(c.reach)} <span class="text-[11px] font-normal text-gray-400">tiếp cận</span></div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">${formatNumber(c.views)} lượt xem</div>
+                        </td>
+                        <td class="py-4 px-4 text-right whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1 font-semibold text-tiktok-pink">
+                                <i class="fa-solid fa-heart text-xs"></i> ${formatNumber(c.likes)}
+                            </span>
+                        </td>
+                        <td class="py-4 px-4 text-right whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold">
+                                <i class="fa-solid fa-comment-dots text-xs"></i> ${formatNumber(c.leads)}
+                            </span>
+                        </td>
+                        <td class="py-4 px-4 text-right whitespace-nowrap">
+                            <div class="font-medium text-gray-700 dark:text-gray-300">${formatCurrency(c.cost)}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">CPL: <span class="font-semibold text-amber-500">${formatNumber(cpl)}đ</span></div>
+                        </td>
+                        <td class="py-4 px-4 text-right whitespace-nowrap">
+                            <div class="font-bold text-emerald-500">${formatCurrency(c.revenue)}</div>
+                            <div>${roiHtml}</div>
+                        </td>
+                        <td class="py-4 px-4 text-center whitespace-nowrap">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="editCampaign('${c.id}')" title="Chỉnh sửa" class="p-2 rounded-lg text-gray-500 hover:text-tiktok-cyan hover:bg-tiktok-cyan/10 transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="confirmDelete('${c.id}')" title="Xóa" class="p-2 rounded-lg text-gray-500 hover:text-rose-500 hover:bg-rose-500/10 transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Vẽ biểu đồ trực quan (Chart.js)
+        function renderCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#9CA3AF' : '#4B5563';
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)';
+
+            // Lấy tối đa 7 chiến dịch gần nhất để biểu đồ gọn đẹp
+            const chartData = [...campaigns].slice(0, 7).reverse();
+            const labels = chartData.map(c => c.title.length > 20 ? c.title.substring(0, 20) + '...' : c.title);
+            const revenues = chartData.map(c => c.revenue);
+            const costs = chartData.map(c => c.cost);
+            const leads = chartData.map(c => c.leads);
+
+            // 1. Biểu đồ Doanh thu vs Chi phí
+            const ctxRev = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChartInstance) revenueChartInstance.destroy();
+
+            revenueChartInstance = new Chart(ctxRev, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Doanh thu (VNĐ)',
+                            data: revenues,
+                            backgroundColor: '#25F4EE',
+                            borderRadius: 6,
+                            barPercentage: 0.6
+                        },
+                        {
+                            label: 'Chi phí Ads (VNĐ)',
+                            data: costs,
+                            backgroundColor: '#FE2C55',
+                            borderRadius: 6,
+                            barPercentage: 0.6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: textColor, font: { size: 11 } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            ticks: {
+                                color: textColor,
+                                font: { size: 11 },
+                                callback: (val) => formatCompactNumber(val) + 'đ'
+                            },
+                            grid: { color: gridColor }
+                        }
+                    }
+                }
+            });
+
+            // 2. Biểu đồ Khách nhắn tin (Doughnut)
+            const ctxLeads = document.getElementById('leadsChart').getContext('2d');
+            if (leadsChartInstance) leadsChartInstance.destroy();
+
+            const palette = ['#25F4EE', '#FE2C55', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
+
+            leadsChartInstance = new Chart(ctxLeads, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: leads,
+                        backgroundColor: palette,
+                        borderWidth: isDark ? 2 : 1,
+                        borderColor: isDark ? '#1E1E24' : '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: textColor,
+                                boxWidth: 10,
+                                padding: 12,
+                                font: { size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: ${formatNumber(ctx.raw)} tin nhắn`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Mở / Đóng Modal Thêm & Sửa
+        function openModal(campaign = null) {
+            const modal = document.getElementById('campaignModal');
+            const titleEl = document.getElementById('modalTitle');
+            const form = document.getElementById('campaignForm');
+
+            form.reset();
+            if (campaign) {
+                titleEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-tiktok-cyan"></span><span>Chỉnh sửa chiến dịch</span>`;
+                document.getElementById('campaignId').value = campaign.id;
+                document.getElementById('title').value = campaign.title;
+                document.getElementById('status').value = campaign.status;
+                document.getElementById('date').value = campaign.date;
+                document.getElementById('reach').value = campaign.reach;
+                document.getElementById('views').value = campaign.views;
+                document.getElementById('likes').value = campaign.likes;
+                document.getElementById('leads').value = campaign.leads;
+                document.getElementById('cost').value = campaign.cost;
+                document.getElementById('revenue').value = campaign.revenue;
+                document.getElementById('note').value = campaign.note || '';
+            } else {
+                titleEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-tiktok-pink"></span><span>Thêm chiến dịch mới</span>`;
+                document.getElementById('campaignId').value = '';
+                document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('campaignModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function editCampaign(id) {
+            const item = campaigns.find(c => c.id === id);
+            if (item) openModal(item);
+        }
+
+        // Lưu chiến dịch mới hoặc cập nhật
+        function saveCampaign(e) {
+            e.preventDefault();
+            const id = document.getElementById('campaignId').value;
+            const data = {
+                id: id || 'camp_' + Date.now(),
+                title: document.getElementById('title').value.trim(),
+                status: document.getElementById('status').value,
+                date: document.getElementById('date').value,
+                reach: Number(document.getElementById('reach').value) || 0,
+                views: Number(document.getElementById('views').value) || 0,
+                likes: Number(document.getElementById('likes').value) || 0,
+                leads: Number(document.getElementById('leads').value) || 0,
+                cost: Number(document.getElementById('cost').value) || 0,
+                revenue: Number(document.getElementById('revenue').value) || 0,
+                note: document.getElementById('note').value.trim()
+            };
+
+            if (id) {
+                const idx = campaigns.findIndex(c => c.id === id);
+                if (idx !== -1) campaigns[idx] = data;
+                showToast('Đã cập nhật chiến dịch thành công!');
+            } else {
+                campaigns.unshift(data);
+                showToast('Đã thêm chiến dịch mới!');
+            }
+
+            saveDataToStorage();
+            closeModal();
+            renderApp();
+        }
+
+        // Xóa chiến dịch
+        function confirmDelete(id) {
+            const item = campaigns.find(c => c.id === id);
+            if (!item) return;
+            deleteTargetId = id;
+            document.getElementById('deleteTargetName').textContent = `Bạn sắp xóa "${item.title}". Dữ liệu sẽ không thể khôi phục.`;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirmDeleteBtn').onclick = () => {
+                campaigns = campaigns.filter(c => c.id !== deleteTargetId);
+                saveDataToStorage();
+                closeDeleteModal();
+                renderApp();
+                showToast('Đã xóa chiến dịch!');
+            };
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            deleteTargetId = null;
+        }
+
+        // Các tính năng Sao lưu / Xuất CSV / Khôi phục JSON
+        function toggleBackupMenu() {
+            document.getElementById('backupMenu').classList.toggle('hidden');
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(campaigns, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `NT_Media_TikTok_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            document.getElementById('backupMenu').classList.add('hidden');
+            showToast('Đã tải xuống file sao lưu JSON!');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        campaigns = imported;
+                        saveDataToStorage();
+                        renderApp();
+                        showToast(`Đã khôi phục ${imported.length} chiến dịch!`);
+                    } else {
+                        showToast('File JSON không đúng định dạng!', 'error');
+                    }
+                } catch (err) {
+                    showToast('Lỗi khi đọc file sao lưu!', 'error');
+                }
+                event.target.value = '';
+                document.getElementById('backupMenu').classList.add('hidden');
+            };
+            reader.readAsText(file);
+        }
+
+        function exportCSV() {
+            const headers = ['ID', 'Tiêu đề chiến dịch', 'Trạng thái', 'Ngày chạy', 'Lượt tiếp cận', 'Lượt xem', 'Lượt tim', 'Khách nhắn tin', 'Chi phí (VNĐ)', 'Doanh thu (VNĐ)', 'CPL (VNĐ)', 'Ghi chú'];
+            const rows = campaigns.map(c => {
+                const cpl = c.leads > 0 ? Math.round(c.cost / c.leads) : 0;
+                return [
+                    c.id,
+                    `"${c.title.replace(/"/g, '""')}"`,
+                    `"${c.status}"`,
+                    c.date,
+                    c.reach,
+                    c.views,
+                    c.likes,
+                    c.leads,
+                    c.cost,
+                    c.revenue,
+                    cpl,
+                    `"${(c.note || '').replace(/"/g, '""')}"`
+                ].join(',');
+            });
+
+            // Thêm BOM UTF-8 để mở bằng Excel không bị lỗi font tiếng Việt
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Bao_Cao_TikTok_Ads_NT_Media_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            document.getElementById('backupMenu').classList.add('hidden');
+            showToast('Đã xuất file báo cáo CSV (Excel)!');
+        }
+
+        function resetSampleData() {
+            campaigns = [...SAMPLE_CAMPAIGNS];
+            saveDataToStorage();
+            renderApp();
+            document.getElementById('backupMenu').classList.add('hidden');
+            showToast('Đã khôi phục dữ liệu mẫu ban đầu!');
+        }
+    </script>
+</body>
+</html>
